@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Rootify" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/rf_primary</item>
+        <item name="colorOnPrimary">@color/rf_white</item>
+        <item name="colorPrimaryContainer">@color/rf_primary_soft</item>
+        <item name="colorOnPrimaryContainer">@color/rf_primary_dark</item>
+        <item name="colorSecondary">@color/rf_beige_deep</item>
+        <item name="colorOnSecondary">@color/rf_text</item>
+        <item name="android:windowBackground">@color/rf_sage_bg</item>
+        <item name="android:statusBarColor">@color/rf_primary_dark</item>
+    </style>
+
+    <style name="RootifyPrimaryButton" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/rf_primary</item>
+        <item name="android:textColor">@color/rf_white</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+
+    <style name="RootifyOutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">@color/rf_primary</item>
+        <item name="android:textColor">@color/rf_primary</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+</resources>

@@ -1,0 +1,9 @@
+plugins {
+    id 'com.android.application' version '9.1.1' apply false
+}
+
+// Keep build intermediates outside OneDrive so OneDrive sync never locks Gradle files
+def localAppData = System.getenv("LOCALAPPDATA") ?: System.getProperty("java.io.tmpdir")
+allprojects {
+    layout.buildDirectory.set(new File(localAppData, "RootifyAndroidBuild/${project.name}"))
+}

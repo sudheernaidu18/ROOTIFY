@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ROOTIFY Digital Hair Clinic Palette -->
+    <color name="rf_primary">#1B4D3E</color>
+    <color name="rf_primary_dark">#133A2E</color>
+    <color name="rf_primary_soft">#E8F2EC</color>
+    <color name="rf_sage_bg">#F4F8F5</color>
+    <color name="rf_beige">#F7F3EA</color>
+    <color name="rf_beige_deep">#ECE4D2</color>
+    <color name="rf_white">#FFFFFF</color>
+    <color name="rf_text">#1D2B26</color>
+    <color name="rf_muted">#5C6E67</color>
+    <color name="rf_border">#DCE6DF</color>
+
+    <!-- Clinical Risk & Status Colors -->
+    <color name="rf_low">#1F7A53</color>
+    <color name="rf_low_bg">#E4F5EC</color>
+    <color name="rf_moderate">#B86E14</color>
+    <color name="rf_moderate_bg">#FDF1DF</color>
+    <color name="rf_high">#B4372E</color>
+    <color name="rf_high_bg">#FDE8E6</color>
+    <color name="rf_blue">#1F57A4</color>
+    <color name="rf_blue_bg">#E3EEFF</color>
+</resources>

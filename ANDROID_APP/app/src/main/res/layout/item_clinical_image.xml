@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="5dp"
+    android:background="@drawable/bg_card_white"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <ImageView
+        android:id="@+id/ivItemClinical"
+        android:layout_width="match_parent"
+        android:layout_height="140dp"
+        android:background="@color/rf_beige"
+        android:contentDescription="Scalp image"
+        android:scaleType="centerCrop" />
+
+    <TextView
+        android:id="@+id/tvItemAngle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="Frontal View"
+        android:textColor="@color/rf_primary_dark"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvItemDate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="2026-12-09"
+        android:textColor="@color/rf_muted"
+        android:textSize="11sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDeleteClinicalImage"
+        style="@style/RootifyOutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:layout_marginTop="6dp"
+        android:text="Delete"
+        android:textSize="11sp" />
+</LinearLayout>

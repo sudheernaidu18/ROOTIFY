@@ -1,0 +1,27 @@
+# Android Studio / Gradle
+ANDROID_APP/.gradle/
+ANDROID_APP/build/
+ANDROID_APP/app/build/
+ANDROID_APP/.idea/
+ANDROID_APP/local.properties
+ANDROID_APP/.cxx/
+*.iml
+*.apk
+*.aab
+*.ap_
+*.dex
+*.keystore
+*.jks
+
+# Uploaded user media (keep folder structure via .gitkeep & .htaccess)
+BACKEND/uploads/clinical_images/*
+!BACKEND/uploads/clinical_images/.gitkeep
+BACKEND/uploads/profiles/*
+!BACKEND/uploads/profiles/.gitkeep
+
+# OS & Editor
+.idea/
+.DS_Store
+Thumbs.db
+.vscode/
+*.log

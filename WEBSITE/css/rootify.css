@@ -1,0 +1,394 @@
+/* ==========================================================================
+   ROOTIFY - Hair Wellness Ecosystem Design System
+   Palette: White, Soft Green (#F4F8F5 / #E8F2EC), Dark Green (#1B4D3E),
+            Light Beige (#F7F3EA / #EFE8D8)
+   ========================================================================== */
+
+:root {
+  --rf-primary: #1B4D3E;
+  --rf-primary-dark: #133A2E;
+  --rf-primary-soft: #E8F2EC;
+  --rf-sage: #F4F8F5;
+  --rf-beige: #F7F3EA;
+  --rf-beige-deep: #ECE4D2;
+  --rf-white: #FFFFFF;
+  --rf-text: #1D2B26;
+  --rf-muted: #5C6E67;
+  --rf-border: #DCE6DF;
+  --rf-low: #1F7A53;
+  --rf-low-bg: #E4F5EC;
+  --rf-moderate: #B86E14;
+  --rf-moderate-bg: #FDF1DF;
+  --rf-high: #B4372E;
+  --rf-high-bg: #FDE8E6;
+  --rf-radius: 16px;
+  --rf-radius-lg: 22px;
+  --rf-shadow: 0 8px 28px rgba(27, 77, 62, 0.06);
+  --rf-shadow-hover: 0 14px 36px rgba(27, 77, 62, 0.11);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--rf-sage);
+  color: var(--rf-text);
+  line-height: 1.6;
+  margin: 0;
+}
+
+h1, h2, h3, .rf-serif {
+  font-family: 'DM Serif Display', Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+a {
+  text-decoration: none;
+}
+
+/* Navbar */
+.rf-navbar {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rf-border);
+  padding: 0.8rem 0;
+}
+
+.rf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 800;
+  font-size: 1.3rem;
+  color: var(--rf-primary) !important;
+  letter-spacing: 0.04em;
+}
+
+.rf-brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--rf-primary), #2D6F5A);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  box-shadow: 0 6px 14px rgba(27, 77, 62, 0.22);
+}
+
+.nav-link {
+  color: var(--rf-text);
+  font-weight: 500;
+  padding: 0.5rem 0.9rem !important;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--rf-primary);
+  background: var(--rf-primary-soft);
+}
+
+/* Buttons */
+.btn-rf-primary {
+  background-color: var(--rf-primary);
+  border-color: var(--rf-primary);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 0.65rem 1.35rem;
+  transition: all 0.2s ease;
+}
+
+.btn-rf-primary:hover, .btn-rf-primary:focus {
+  background-color: var(--rf-primary-dark);
+  border-color: var(--rf-primary-dark);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.btn-rf-outline {
+  border: 1.5px solid var(--rf-primary);
+  color: var(--rf-primary);
+  background: transparent;
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 0.62rem 1.3rem;
+  transition: all 0.2s ease;
+}
+
+.btn-rf-outline:hover {
+  background: var(--rf-primary);
+  color: #fff;
+}
+
+.btn-rf-beige {
+  background-color: var(--rf-beige-deep);
+  color: var(--rf-text);
+  font-weight: 600;
+  border-radius: 12px;
+  border: none;
+  padding: 0.62rem 1.25rem;
+}
+
+.btn-rf-beige:hover {
+  background-color: #E2D7BE;
+  color: var(--rf-text);
+}
+
+/* Cards & Surfaces */
+.rf-card {
+  background: var(--rf-white);
+  border: 1px solid var(--rf-border);
+  border-radius: var(--rf-radius);
+  box-shadow: var(--rf-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rf-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--rf-shadow-hover);
+}
+
+.rf-card-beige {
+  background: var(--rf-beige);
+  border: 1px solid #E8DEC8;
+  border-radius: var(--rf-radius);
+}
+
+.rf-card-soft {
+  background: var(--rf-primary-soft);
+  border: 1px solid #CDE2D5;
+  border-radius: var(--rf-radius);
+}
+
+.rf-hero {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F4F8F5 55%, #F7F3EA 100%);
+  border-bottom: 1px solid var(--rf-border);
+  padding: 4.5rem 0;
+}
+
+.rf-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: var(--rf-primary-soft);
+  color: var(--rf-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Risk Badges & Status Pills */
+.rf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.rf-badge-low { background: var(--rf-low-bg); color: var(--rf-low); }
+.rf-badge-moderate { background: var(--rf-moderate-bg); color: var(--rf-moderate); }
+.rf-badge-high { background: var(--rf-high-bg); color: var(--rf-high); }
+.rf-badge-pending { background: #FFF4DF; color: #9E6211; }
+.rf-badge-approved { background: var(--rf-low-bg); color: var(--rf-low); }
+.rf-badge-completed { background: #E3EEFF; color: #1F57A4; }
+.rf-badge-rejected, .rf-badge-cancelled { background: var(--rf-high-bg); color: var(--rf-high); }
+
+/* Dashboard Layout */
+.rf-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.rf-sidebar {
+  width: 270px;
+  background: var(--rf-white);
+  border-right: 1px solid var(--rf-border);
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 1030;
+}
+
+.rf-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.72rem 1rem;
+  border-radius: 12px;
+  color: var(--rf-muted);
+  font-weight: 600;
+  font-size: 0.93rem;
+  margin-bottom: 0.25rem;
+  transition: all 0.2s ease;
+}
+
+.rf-sidebar-link:hover {
+  background: var(--rf-sage);
+  color: var(--rf-primary);
+}
+
+.rf-sidebar-link.active {
+  background: var(--rf-primary);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(27, 77, 62, 0.2);
+}
+
+.rf-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rf-topbar {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rf-border);
+  padding: 0.9rem 1.75rem;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.rf-content {
+  padding: 1.75rem;
+  flex: 1;
+}
+
+/* Stat Cards */
+.rf-stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--rf-primary-soft);
+  color: var(--rf-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+/* Calendar Grid (Serum Calendar) */
+.rf-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.rf-cal-head {
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--rf-muted);
+  padding: 0.35rem 0;
+}
+
+.rf-cal-day {
+  border-radius: 12px;
+  padding: 0.55rem 0.4rem;
+  text-align: center;
+  border: 1px solid var(--rf-border);
+  background: var(--rf-white);
+  min-height: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: transform 0.15s ease;
+}
+
+.rf-cal-day.completed {
+  background: var(--rf-low-bg);
+  border-color: #9ED8BA;
+  color: var(--rf-low);
+}
+
+.rf-cal-day.missed {
+  background: var(--rf-high-bg);
+  border-color: #F2B5B0;
+  color: var(--rf-high);
+}
+
+.rf-cal-day.scheduled {
+  background: var(--rf-beige);
+  border-color: #E2D5B7;
+  color: var(--rf-text);
+}
+
+.rf-cal-day.empty {
+  background: transparent;
+  border: none;
+}
+
+/* Gallery Thumbnail */
+.rf-thumb {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--rf-beige);
+}
+
+/* Disclaimer Banner */
+.rf-disclaimer {
+  background: var(--rf-beige);
+  border-left: 4px solid var(--rf-primary);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  font-size: 0.9rem;
+  color: var(--rf-text);
+}
+
+/* Mobile Sidebar Drawer */
+@media (max-width: 991.98px) {
+  .rf-sidebar {
+    position: fixed;
+    left: -280px;
+    transition: left 0.25s ease;
+  }
+  .rf-sidebar.open {
+    left: 0;
+    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.18);
+  }
+  .rf-content {
+    padding: 1.1rem;
+  }
+}
+
+/* Animations */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.rf-animate {
+  animation: fadeSlideUp 0.35s ease forwards;
+}
+
+.rf-footer {
+  background: var(--rf-primary-dark);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.rf-footer a {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.rf-footer a:hover {
+  color: #fff;
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ROOTIFY</string>
+    <string name="tagline">Your Hair Journey, Your Confidence.</string>
+    <string name="clinical_disclaimer">Preliminary AI-inspired assessment only, not a medical diagnosis. Please consult a qualified dermatologist for clinical evaluation.</string>
+    <string name="serum_disclaimer">Do not self-medicate. Enter only treatments and schedules advised by your qualified doctor.</string>
+</resources>

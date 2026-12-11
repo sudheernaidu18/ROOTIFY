@@ -1,0 +1,12 @@
+{
+  "name": "ROOTIFY",
+  "tagline": "Your Hair Journey, Your Confidence.",
+  "colors": {
+    "primary": "#1B4D3E",
+    "primaryDark": "#133A2E",
+    "softGreen": "#E8F2EC",
+    "sageBackground": "#F4F8F5",
+    "lightBeige": "#F7F3EA",
+    "white": "#FFFFFF"
+  }
+}
