@@ -10,6 +10,7 @@ Generates Excel summary + detailed test sheet:
 
 import os
 import re
+import shutil
 import subprocess
 import time
 import urllib.request
@@ -59,6 +60,8 @@ def adb(device_id, *args):
 
 
 def get_connected_device():
+    if not os.path.exists(ADB_EXE) and shutil.which(ADB_EXE) is None:
+        return None
     subprocess.run([ADB_EXE, "start-server"], capture_output=True, text=True, timeout=10)
     for _ in range(3):
         res = subprocess.run([ADB_EXE, "devices"], capture_output=True, text=True, timeout=10)
