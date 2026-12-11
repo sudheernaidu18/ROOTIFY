@@ -62,7 +62,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install Python Security & Report Dependencies
-        run: pip install openpyxl requests
+        run: pip install openpyxl requests semgrep
 
       - name: Load Schema & Start Local PHP Backend for Non-Destructive DAST
         run: |
@@ -72,25 +72,20 @@ jobs:
           curl -sf http://127.0.0.1:8080/BACKEND/api/health.php
 
       - name: Run Semgrep SAST Scan
-        uses: returntocorp/semgrep-action@v1
         continue-on-error: true
-        with:
-          config: p/php p/owasp-top-ten p/secrets
+        run: semgrep --config auto BACKEND WEBSITE --quiet || true
 
       - name: Run Trivy Filesystem Vulnerability & Secret Scan
-        uses: aquasecurity/trivy-action@0.28.0
         continue-on-error: true
-        with:
-          scan-type: 'fs'
-          scan-ref: '.'
-          format: 'table'
-          severity: 'CRITICAL,HIGH,MEDIUM'
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+          trivy fs . --severity CRITICAL,HIGH,MEDIUM --no-progress || true
 
       - name: Run Gitleaks Secret Scan
-        uses: gitleaks/gitleaks-action@v2
         continue-on-error: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -sfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar xz -C /usr/local/bin gitleaks
+          gitleaks detect --source . --no-git --exit-code 0 || true
 
       - name: Run ROOTIFY SAST + Non-Destructive DAST & Generate Excel/MD Reports
         env:

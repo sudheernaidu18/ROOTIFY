@@ -68,8 +68,10 @@ async function runSuite() {
     for (const [page, heading] of publicPages) {
       await recordCase('Public Pages', `Load ${page} cleanly`, 'Page renders with expected heading', async () => {
         await driver.get(`${BASE_URL}/${page}`);
-        const bodyText = await driver.findElement(By.tagName('body')).getText();
-        if (!bodyText.includes(heading)) throw new Error(`Missing heading: ${heading}`);
+        await driver.wait(async () => {
+          const txt = await driver.findElement(By.tagName('body')).getText();
+          return txt.includes(heading);
+        }, 5000);
         return `Rendered ${page}`;
       });
       await recordCase('Public Pages', `Verify title tag on ${page}`, 'Document title non-empty', async () => {
@@ -167,10 +169,8 @@ async function runSuite() {
       for (let checkIdx = 1; checkIdx <= 11; checkIdx++) {
         await recordCase('Patient Portal', `${pUrl} check #${checkIdx}`, 'Page & element render properly', async () => {
           await driver.get(`${BASE_URL}/${pUrl}`);
-          await driver.wait(until.elementLocated(By.id(elId)), 6000);
-          const el = await driver.findElement(By.id(elId));
-          const displayed = await el.isDisplayed();
-          if (!displayed) throw new Error(`Element ${elId} not visible`);
+          const el = await driver.wait(until.elementLocated(By.id(elId)), 6000);
+          await driver.wait(until.elementIsVisible(el), 3000);
           return `Verified ${elId} (#${checkIdx})`;
         });
       }
