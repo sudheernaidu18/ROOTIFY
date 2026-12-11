@@ -1,0 +1,192 @@
+name: ROOTIFY Complete 4-Suite Test & Report Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  selenium-web-e2e:
+    name: 1. Selenium Web E2E Tests (300+ Cases)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: rootify_db
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, fileinfo, gd
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: browser-actions/setup-chrome@v1
+      - name: Start Backend & Website
+        run: |
+          mysql -h 127.0.0.1 -u root < BACKEND/database.sql
+          php -S 127.0.0.1:8080 -t . > /tmp/php_web.log 2>&1 &
+          sleep 2
+          curl -sf http://127.0.0.1:8080/BACKEND/api/health.php
+      - name: Install Selenium Node Dependencies & Run E2E Suite
+        working-directory: selenium-tests
+        env:
+          ROOTIFY_WEB_URL: http://127.0.0.1:8080/WEBSITE
+        run: |
+          npm install
+          node tests/login-tests.js
+      - name: Upload Selenium Excel Report Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-web-e2e-excel-report
+          path: selenium-tests/reports/*.xlsx
+
+  appium-mobile-e2e:
+    name: 2. Appium Mobile E2E Tests (300+ Cases)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: rootify_db
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, fileinfo, gd
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Setup Gradle 9.3.1 & Build Debug APK
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - name: Build Android APK
+        working-directory: ANDROID_APP
+        run: gradle assembleDebug --no-daemon
+      - name: Start Backend & Install Appium Client
+        run: |
+          mysql -h 127.0.0.1 -u root < BACKEND/database.sql
+          php -S 127.0.0.1:8080 -t . > /tmp/php_app.log 2>&1 &
+          sleep 2
+          pip install -r appium-tests/requirements.txt
+      - name: Build Debug APK & Run Appium / Android E2E Suite on Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ROOTIFY_API_URL: http://127.0.0.1:8080/BACKEND/api
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          script: |
+            adb reverse tcp:80 tcp:8080 || true
+            adb install -r ANDROID_APP/app/build/outputs/apk/debug/app-debug.apk
+            npm install -g appium && appium driver install uiautomator2
+            appium --port 4723 > /tmp/appium.log 2>&1 &
+            sleep 4
+            python appium-tests/mobile_e2e_tests.py
+      - name: Upload Appium Excel Report Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: appium-mobile-e2e-excel-report
+          path: appium-tests/reports/*.xlsx
+
+  security-assessment:
+    name: 3. Backend Security Assessment (SAST, DAST & Deps)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: rootify_db
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, fileinfo, gd
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Start Backend & Run Security Suite
+        env:
+          ROOTIFY_API_URL: http://127.0.0.1:8080/BACKEND/api
+        run: |
+          pip install openpyxl requests
+          mysql -h 127.0.0.1 -u root < BACKEND/database.sql
+          php -S 127.0.0.1:8080 -t . > /tmp/php_sec4.log 2>&1 &
+          sleep 2
+          python security-tests/run_security_assessment.py
+      - name: Upload Security Excel & Markdown Reports Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-assessment-excel-reports
+          path: |
+            Vulnerability Test Results/*.xlsx
+            Vulnerability Test Results/*.md
+
+  baseline-load-test:
+    name: 4. Baseline Load Test (1000 Virtual Users / 60s)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: rootify_db
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, fileinfo, gd
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Start Backend & Run 1000-VU 60s Load Test
+        env:
+          ROOTIFY_API_URL: http://127.0.0.1:8080/BACKEND/api
+          LOAD_VUS: "1000"
+          LOAD_DURATION_SEC: "60"
+        run: |
+          pip install openpyxl requests
+          mysql -h 127.0.0.1 -u root < BACKEND/database.sql
+          php -S 127.0.0.1:8080 -t . > /tmp/php_load.log 2>&1 &
+          sleep 2
+          python load-tests/run_load_test.py
+      - name: Upload Load Test Excel Report Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-load-test-excel-report
+          path: load-tests/reports/*.xlsx

@@ -1,0 +1,124 @@
+name: ROOTIFY Application Security Review
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  security-review:
+    name: SAST, DAST, Dependency Scan & Security Reports
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: rootify_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect Backend Technology Stack
+        id: detect
+        run: |
+          if [ -d "BACKEND" ] && find BACKEND -name "*.php" | grep -q .; then
+            echo "stack=php-mysql" >> $GITHUB_OUTPUT
+          elif [ -f "pom.xml" ]; then
+            echo "stack=java-spring" >> $GITHUB_OUTPUT
+          elif [ -f "package.json" ]; then
+            echo "stack=nodejs" >> $GITHUB_OUTPUT
+          elif [ -f "requirements.txt" ]; then
+            echo "stack=python" >> $GITHUB_OUTPUT
+          else
+            echo "stack=generic" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Setup PHP 8.2 & Python 3.12
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, fileinfo, gd
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python Security & Report Dependencies
+        run: pip install openpyxl requests
+
+      - name: Load Schema & Start Local PHP Backend for Non-Destructive DAST
+        run: |
+          mysql -h 127.0.0.1 -u root < BACKEND/database.sql
+          php -S 127.0.0.1:8080 -t . > /tmp/php_sec.log 2>&1 &
+          sleep 2
+          curl -sf http://127.0.0.1:8080/BACKEND/api/health.php
+
+      - name: Run Semgrep SAST Scan
+        uses: returntocorp/semgrep-action@v1
+        continue-on-error: true
+        with:
+          config: p/php p/owasp-top-ten p/secrets
+
+      - name: Run Trivy Filesystem Vulnerability & Secret Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        continue-on-error: true
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'table'
+          severity: 'CRITICAL,HIGH,MEDIUM'
+
+      - name: Run Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run ROOTIFY SAST + Non-Destructive DAST & Generate Excel/MD Reports
+        env:
+          ROOTIFY_API_URL: http://127.0.0.1:8080/BACKEND/api
+        run: python security-tests/run_security_assessment.py
+
+      - name: Upload Security Reports as Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rootify-security-reports
+          path: |
+            Vulnerability Test Results/security-review.md
+            Vulnerability Test Results/executive-summary.md
+            Vulnerability Test Results/dependency-report.md
+            Vulnerability Test Results/endpoint-inventory.xlsx
+            Vulnerability Test Results/findings.xlsx
+
+      - name: Publish GitHub Actions Security Summary
+        if: always()
+        run: |
+          echo "## Detected Stack: ${{ steps.detect.outputs.stack }}" >> $GITHUB_STEP_SUMMARY
+          cat "Vulnerability Test Results/executive-summary.md" >> $GITHUB_STEP_SUMMARY
+
+      - name: Fail Only on Critical Vulnerabilities
+        run: |
+          if grep -q "^Critical: [1-9]" "Vulnerability Test Results/executive-summary.md"; then
+            echo "Critical security findings detected!"
+            exit 1
+          fi
+          echo "No Critical security vulnerabilities detected."

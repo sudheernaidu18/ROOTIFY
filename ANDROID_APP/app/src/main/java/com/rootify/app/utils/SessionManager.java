@@ -64,9 +64,12 @@ public class SessionManager {
         if (saved != null && !saved.isEmpty()) {
             return saved;
         }
+        // DEFAULT_API_BASE_URL (10.0.2.2) is correct for Emulator.
+        // For physical devices, 127.0.0.1 is wrong. We default to a placeholder
+        // to remind the user to configure it via the hidden menu.
         return isEmulator()
                 ? BuildConfig.DEFAULT_API_BASE_URL
-                : "http://127.0.0.1/ROOTIFY/BACKEND/api/";
+                : "http://REPLACE_WITH_YOUR_PC_IP/ROOTIFY/BACKEND/api/";
     }
 
     private static boolean isEmulator() {

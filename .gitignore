@@ -25,3 +25,4 @@ BACKEND/uploads/profiles/*
 Thumbs.db
 .vscode/
 *.log
+selenium-tests/node_modules/

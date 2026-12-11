@@ -1,0 +1,12 @@
+{
+  "name": "rootify-selenium-tests",
+  "version": "1.0.0",
+  "description": "Selenium E2E Test Suite (300+ test cases) for ROOTIFY Website",
+  "scripts": {
+    "test": "node tests/login-tests.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "selenium-webdriver": "^4.25.0"
+  }
+}
