@@ -7,7 +7,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libwebp-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" gd mysqli pdo_mysql \
-    && a2enmod rewrite headers \
+    && (a2dismod mpm_event mpm_worker || true) \
+    && rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.* \
+    && a2enmod mpm_prefork rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
 COPY docker/php-custom.ini /usr/local/etc/php/conf.d/99-rootify.ini
