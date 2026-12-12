@@ -72,8 +72,10 @@ public class ProfileActivity extends AppCompatActivity {
                         if (val != null) etExtra.setText(String.valueOf(val));
                         if (med != null) etMedical.setText(String.valueOf(med));
                         if (isDoc) {
-                            tvHistorySummary.setText("Verification Status: "
-                                    + String.valueOf(u.profile.get("verification_status")).toUpperCase());
+                            String st = String.valueOf(u.profile.get("verification_status"));
+                            tvHistorySummary.setText("approved".equalsIgnoreCase(st)
+                                    ? "Clinician Account: Active"
+                                    : "Clinician Account: " + st.toUpperCase());
                         }
                     }
                 }

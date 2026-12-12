@@ -153,19 +153,19 @@ try {
             ':clinic_address' => $clinicAddress,
             ':fee'            => $consultationFee,
             ':bio'            => $bio,
-            ':status'         => 'pending',
+            ':status'         => 'approved',
         ]);
         $doctorProfileId = (int)$pdo->lastInsertId();
 
         $vStmt = $pdo->prepare(
-            'INSERT INTO doctor_verifications (doctor_profile_id, license_number, verification_status, reviewer_notes)
-             VALUES (:dp_id, :license, :status, :notes)'
+            'INSERT INTO doctor_verifications (doctor_profile_id, license_number, verification_status, reviewer_notes, reviewed_at)
+             VALUES (:dp_id, :license, :status, :notes, NOW())'
         );
         $vStmt->execute([
             ':dp_id'   => $doctorProfileId,
             ':license' => $licenseNumber !== '' ? $licenseNumber : null,
-            ':status'  => 'pending',
-            ':notes'   => 'Awaiting medical board verification.',
+            ':status'  => 'approved',
+            ':notes'   => 'Activated automatically upon doctor registration.',
         ]);
 
         $profileData = [
@@ -173,15 +173,15 @@ try {
             'specialization'      => $specialization,
             'years_of_experience' => $yearsExperience,
             'clinic_name'         => $clinicName,
-            'verification_status' => 'pending',
+            'verification_status' => 'approved',
         ];
 
         createNotification(
             $pdo,
             $userId,
-            'Verification Pending',
-            'Your doctor account has been created and is awaiting verification before you can access patient records.',
-            'verification'
+            'Account Activated',
+            'Your doctor account is active and ready to manage slots, appointments, and authorized patient care.',
+            'system'
         );
     }
 

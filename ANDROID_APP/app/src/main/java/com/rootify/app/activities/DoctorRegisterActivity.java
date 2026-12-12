@@ -78,8 +78,12 @@ public class DoctorRegisterActivity extends AppCompatActivity {
                 btnSubmit.setEnabled(true);
                 if (response.isSuccessful() && response.body() != null && response.body().success) {
                     AuthData d = response.body().data;
+                    String verif = "approved";
+                    if (d.user.profile != null && d.user.profile.get("verification_status") != null) {
+                        verif = String.valueOf(d.user.profile.get("verification_status"));
+                    }
                     new SessionManager(DoctorRegisterActivity.this).saveSession(
-                            d.token, d.user.id, d.user.fullName, d.user.email, d.user.phone, "doctor", "pending");
+                            d.token, d.user.id, d.user.fullName, d.user.email, d.user.phone, "doctor", verif);
                     Toast.makeText(DoctorRegisterActivity.this, response.body().message, Toast.LENGTH_LONG).show();
                     Intent i = new Intent(DoctorRegisterActivity.this, DoctorDashboardActivity.class);
                     i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

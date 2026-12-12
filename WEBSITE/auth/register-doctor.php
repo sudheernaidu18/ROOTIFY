@@ -20,8 +20,8 @@ include __DIR__ . '/../includes/public_navbar.php';
           </div>
 
           <div class="rf-disclaimer small mb-4">
-            <i class="bi bi-shield-lock-fill me-1 text-success"></i>
-            New doctor accounts enter <strong>Pending Verification</strong> status. You can log in immediately to review your profile, while patient medical record access unlocks once approved.
+            <i class="bi bi-check-circle-fill me-1 text-success"></i>
+            Create your clinician account to immediately publish appointment slots, review consultation requests, and manage patient hair care.
           </div>
 
           <div id="docRegErr" class="alert alert-danger d-none small"></div>
