@@ -12,12 +12,29 @@ error_reporting(E_ALL);
 define('APP_NAME', 'ROOTIFY');
 define('APP_TAGLINE', 'Your Hair Journey, Your Confidence.');
 
-// Database configuration (XAMPP defaults)
-define('DB_HOST', getenv('ROOTIFY_DB_HOST') ?: '127.0.0.1');
-define('DB_PORT', getenv('ROOTIFY_DB_PORT') ?: '3306');
-define('DB_NAME', getenv('ROOTIFY_DB_NAME') ?: 'rootify_db');
-define('DB_USER', getenv('ROOTIFY_DB_USER') ?: 'root');
-define('DB_PASS', getenv('ROOTIFY_DB_PASS') ?: '');
+function rootifyEnv(array $keys, string $default = ''): string
+{
+    foreach ($keys as $key) {
+        $val = getenv($key);
+        if ($val !== false && $val !== '') {
+            return (string)$val;
+        }
+        if (isset($_ENV[$key]) && $_ENV[$key] !== '') {
+            return (string)$_ENV[$key];
+        }
+        if (isset($_SERVER[$key]) && $_SERVER[$key] !== '') {
+            return (string)$_SERVER[$key];
+        }
+    }
+    return $default;
+}
+
+// Database configuration (supports XAMPP defaults, ROOTIFY_DB_*, and Railway MYSQL*)
+define('DB_HOST', rootifyEnv(['ROOTIFY_DB_HOST', 'MYSQLHOST'], '127.0.0.1'));
+define('DB_PORT', rootifyEnv(['ROOTIFY_DB_PORT', 'MYSQLPORT'], '3306'));
+define('DB_NAME', rootifyEnv(['ROOTIFY_DB_NAME', 'MYSQLDATABASE', 'MYSQL_DATABASE'], 'rootify_db'));
+define('DB_USER', rootifyEnv(['ROOTIFY_DB_USER', 'MYSQLUSER'], 'root'));
+define('DB_PASS', rootifyEnv(['ROOTIFY_DB_PASS', 'MYSQLPASSWORD', 'MYSQL_ROOT_PASSWORD'], ''));
 
 // JWT configuration (override ROOTIFY_JWT_SECRET in production)
 define('JWT_SECRET', getenv('ROOTIFY_JWT_SECRET') ?: 'rootify_dev_secret_change_in_production_2026_!@#987');

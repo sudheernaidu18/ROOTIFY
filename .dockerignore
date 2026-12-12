@@ -1,0 +1,16 @@
+ANDROID_APP/
+selenium-tests/
+appium-tests/
+security-tests/
+load-tests/
+Vulnerability Test Results/
+.git/
+.github/
+.idea/
+*.md
+*.ps1
+*.log
+BACKEND/uploads/clinical_images/*
+!BACKEND/uploads/clinical_images/.gitkeep
+BACKEND/uploads/profiles/*
+!BACKEND/uploads/profiles/.gitkeep
