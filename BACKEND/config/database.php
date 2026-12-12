@@ -14,7 +14,12 @@ final class Database
     public static function getConnection(): PDO
     {
         if (self::$instance !== null) {
-            return self::$instance;
+            try {
+                self::$instance->query('SELECT 1');
+                return self::$instance;
+            } catch (PDOException $e) {
+                self::$instance = null;
+            }
         }
 
         $dsn = sprintf(
@@ -31,7 +36,16 @@ final class Database
             PDO::ATTR_PERSISTENT         => true,
         ];
 
-        self::$instance = new PDO($dsn, DB_USER, DB_PASS, $options);
+        $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+        try {
+            // Reconnect cleanly without pooling if Apache holds a stale persistent socket after a MySQL restart
+            $pdo->query('SELECT 1');
+        } catch (PDOException $e) {
+            $options[PDO::ATTR_PERSISTENT] = false;
+            $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+        }
+
+        self::$instance = $pdo;
         return self::$instance;
     }
 }
