@@ -1,12 +1,13 @@
 <?php
 /**
- * ROOTIFY - API Health Check
+ * ROOTIFY - Service & Database Health Check Endpoint
  * GET /BACKEND/api/health.php
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/../config/helpers.php';
+require_once __DIR__ . '/../config/database.php';
 
 setupApiHeaders();
 requireMethod('GET');
@@ -14,12 +15,14 @@ requireMethod('GET');
 try {
     $pdo = Database::getConnection();
     $pdo->query('SELECT 1');
-    jsonSuccess('ROOTIFY API & Database are healthy', [
-        'app'       => APP_NAME,
-        'tagline'   => APP_TAGLINE,
-        'database'  => 'connected',
-        'timestamp' => gmdate('c'),
+
+    jsonSuccess('ROOTIFY backend healthy', [
+        'service'   => APP_NAME,
+        'status'    => 'ok',
+        'db'        => 'connected',
+        'timestamp' => date('c'),
     ]);
 } catch (Throwable $e) {
-    jsonError('Database connection failed. Check XAMPP MySQL and config/config.php.', 500);
+    error_log('[ROOTIFY HEALTH ERROR] ' . $e->getMessage());
+    jsonError('Database unavailable', 503);
 }

@@ -15,6 +15,7 @@ public class SessionManager {
     private static final String KEY_ROLE = "role";
     private static final String KEY_VERIF_STATUS = "verification_status";
     private static final String KEY_API_BASE = "api_base_url";
+    private static final String KEY_CUSTOM_API_BASE = "custom_api_base_url";
 
     private final SharedPreferences prefs;
 
@@ -36,7 +37,12 @@ public class SessionManager {
 
     public void clearSession() {
         String apiBase = getApiBaseUrl();
-        prefs.edit().clear().putString(KEY_API_BASE, apiBase).apply();
+        String customBase = getCustomApiBaseUrl();
+        prefs.edit()
+                .clear()
+                .putString(KEY_API_BASE, apiBase)
+                .putString(KEY_CUSTOM_API_BASE, customBase)
+                .apply();
     }
 
     public boolean isLoggedIn() {
@@ -53,26 +59,52 @@ public class SessionManager {
     public String getVerificationStatus() { return prefs.getString(KEY_VERIF_STATUS, "pending"); }
 
     public void setApiBaseUrl(String url) {
-        if (url == null) return;
-        String clean = url.trim();
-        if (!clean.endsWith("/")) clean += "/";
+        if (url == null || url.trim().isEmpty()) return;
+        String clean = BackendResolver.normalizeBaseUrl(url);
         prefs.edit().putString(KEY_API_BASE, clean).apply();
     }
 
-    public String getApiBaseUrl() {
-        String saved = prefs.getString(KEY_API_BASE, "");
-        if (saved != null && !saved.isEmpty()) {
-            return saved;
-        }
-        // DEFAULT_API_BASE_URL (10.0.2.2) is correct for Emulator.
-        // For physical devices, 127.0.0.1 is wrong. We default to a placeholder
-        // to remind the user to configure it via the hidden menu.
-        return isEmulator()
-                ? BuildConfig.DEFAULT_API_BASE_URL
-                : "http://REPLACE_WITH_YOUR_PC_IP/ROOTIFY/BACKEND/api/";
+    public String getCustomApiBaseUrl() {
+        return prefs.getString(KEY_CUSTOM_API_BASE, "");
     }
 
-    private static boolean isEmulator() {
+    public void setCustomApiBaseUrl(String url) {
+        if (url == null || url.trim().isEmpty()) {
+            prefs.edit().remove(KEY_CUSTOM_API_BASE).apply();
+            return;
+        }
+        String clean = BackendResolver.normalizeBaseUrl(url);
+        prefs.edit()
+                .putString(KEY_CUSTOM_API_BASE, clean)
+                .putString(KEY_API_BASE, clean)
+                .apply();
+    }
+
+    public void clearCustomApiBaseUrl() {
+        prefs.edit().remove(KEY_CUSTOM_API_BASE).apply();
+    }
+
+    public String getApiBaseUrl() {
+        String custom = getCustomApiBaseUrl();
+        if (custom != null && !custom.isEmpty() && !custom.contains("REPLACE_WITH_YOUR_PC_IP")) {
+            return custom;
+        }
+        String saved = prefs.getString(KEY_API_BASE, "");
+        if (saved != null && !saved.isEmpty() && !saved.contains("REPLACE_WITH_YOUR_PC_IP")) {
+            return saved;
+        }
+        if (BuildConfig.DEFAULT_LIVE_API_URL != null && !BuildConfig.DEFAULT_LIVE_API_URL.isEmpty()) {
+            return BackendResolver.normalizeBaseUrl(BuildConfig.DEFAULT_LIVE_API_URL);
+        }
+        if (BuildConfig.DEFAULT_LAN_API_URL != null && !BuildConfig.DEFAULT_LAN_API_URL.isEmpty()) {
+            return BackendResolver.normalizeBaseUrl(BuildConfig.DEFAULT_LAN_API_URL);
+        }
+        return isEmulator()
+                ? BuildConfig.DEFAULT_API_BASE_URL
+                : "http://127.0.0.1/ROOTIFY/BACKEND/api/";
+    }
+
+    public static boolean isEmulator() {
         return Build.FINGERPRINT.startsWith("generic")
                 || Build.FINGERPRINT.startsWith("unknown")
                 || Build.MODEL.contains("google_sdk")

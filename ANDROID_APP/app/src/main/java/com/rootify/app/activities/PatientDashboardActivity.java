@@ -14,6 +14,7 @@ import com.rootify.app.R;
 import com.rootify.app.api.ApiClient;
 import com.rootify.app.models.ApiResponse;
 import com.rootify.app.models.RootifyModels.*;
+import com.rootify.app.utils.BackendResolver;
 import com.rootify.app.utils.ErrorUtils;
 import com.rootify.app.utils.SessionManager;
 
@@ -116,7 +117,7 @@ public class PatientDashboardActivity extends AppCompatActivity {
         }
 
         if (d.latestImage != null && d.latestImage.imageUrl != null) {
-            Glide.with(this).load(d.latestImage.imageUrl).centerCrop().into(ivLatestPhoto);
+            Glide.with(this).load(BackendResolver.resolveMediaUrl(this, d.latestImage.imageUrl)).centerCrop().into(ivLatestPhoto);
             tvPhotoMeta.setText(d.latestImage.angle + " View • " + d.latestImage.captureDate);
         } else {
             tvPhotoMeta.setText("No clinical photos uploaded yet");

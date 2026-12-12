@@ -13,6 +13,7 @@ import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
 import com.rootify.app.R;
 import com.rootify.app.models.RootifyModels.ClinicalImageDto;
+import com.rootify.app.utils.BackendResolver;
 
 import java.util.List;
 
@@ -42,8 +43,9 @@ public class ClinicalImageAdapter extends RecyclerView.Adapter<ClinicalImageAdap
         holder.angle.setText(img.angle + " View");
         holder.date.setText(img.captureDate != null ? img.captureDate : "");
 
+        String resolvedUrl = BackendResolver.resolveMediaUrl(holder.itemView.getContext(), img.imageUrl);
         Glide.with(holder.itemView.getContext())
-                .load(img.imageUrl)
+                .load(resolvedUrl)
                 .centerCrop()
                 .into(holder.photo);
 

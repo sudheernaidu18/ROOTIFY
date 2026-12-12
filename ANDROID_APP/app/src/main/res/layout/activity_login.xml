@@ -130,5 +130,19 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/cardLoginForm" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnServerSettings"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Server: Auto-Connecting... (Tap to Configure)"
+            android:textAllCaps="false"
+            android:textColor="@color/rf_muted"
+            android:textSize="12sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/btnGoRegister" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

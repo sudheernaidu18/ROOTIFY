@@ -13,8 +13,18 @@ android {
         versionCode 1
         versionName "1.0.0"
 
-        // Emulator accesses host XAMPP via 10.0.2.2; physical device can change URL in Login Settings
+        def localProps = new Properties()
+        def localPropsFile = rootProject.file("local.properties")
+        if (localPropsFile.exists()) {
+            localPropsFile.withInputStream { localProps.load(it) }
+        }
+        def liveApiUrl = (project.findProperty("ROOTIFY_LIVE_API_URL")?.toString() ?: localProps.getProperty("rootify.liveApiUrl", "")).replace('"', '\\"')
+        def lanApiUrl = (project.findProperty("ROOTIFY_LAN_API_URL")?.toString() ?: localProps.getProperty("rootify.lanApiUrl", "")).replace('"', '\\"')
+
+        // Emulator accesses host XAMPP via 10.0.2.2; BackendResolver auto-selects USB, Wi-Fi/Hotspot, or Live HTTPS
         buildConfigField "String", "DEFAULT_API_BASE_URL", "\"http://10.0.2.2/ROOTIFY/BACKEND/api/\""
+        buildConfigField "String", "DEFAULT_LIVE_API_URL", "\"${liveApiUrl}\""
+        buildConfigField "String", "DEFAULT_LAN_API_URL", "\"${lanApiUrl}\""
     }
 
     buildFeatures {
