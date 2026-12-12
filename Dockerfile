@@ -7,8 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libwebp-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" gd mysqli pdo_mysql \
-    && (a2dismod mpm_event mpm_worker || true) \
-    && rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.* \
+    && rm -f /etc/apache2/mods-enabled/mpm_*.load /etc/apache2/mods-enabled/mpm_*.conf \
     && a2enmod mpm_prefork rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
@@ -28,7 +27,8 @@ RUN printf '<?php header("Location: /ROOTIFY/WEBSITE/index.php", true, 302); exi
     && mkdir -p /var/www/html/ROOTIFY/BACKEND/uploads/clinical_images /var/www/html/ROOTIFY/BACKEND/uploads/profiles \
     && chown -R www-data:www-data /var/www/html/ROOTIFY/BACKEND/uploads \
     && chmod -R 775 /var/www/html/ROOTIFY/BACKEND/uploads \
-    && echo "ServerName localhost" >> /etc/apache2/apache2.conf
+    && echo "ServerName localhost" >> /etc/apache2/apache2.conf \
+    && (apache2ctl -t || (ls -la /etc/apache2/mods-enabled /etc/apache2/conf-enabled && grep -rn "mpm" /etc/apache2/ && exit 1))
 
 EXPOSE 8080
 
