@@ -1,18 +1,18 @@
-FROM php:8.2-apache
+FROM php:8.2-fpm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
+        nginx \
         libfreetype6-dev \
         libjpeg62-turbo-dev \
         libpng-dev \
         libwebp-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" gd mysqli pdo_mysql \
-    && rm -f /etc/apache2/mods-enabled/mpm_*.load /etc/apache2/mods-enabled/mpm_*.conf \
-    && a2enmod mpm_prefork rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
 COPY docker/php-custom.ini /usr/local/etc/php/conf.d/99-rootify.ini
-COPY docker/000-default.conf /etc/apache2/sites-available/000-default.conf
+COPY docker/php-fpm-env.conf /usr/local/etc/php-fpm.d/zz-rootify.conf
+COPY docker/nginx.conf /etc/nginx/sites-available/default
 
 WORKDIR /var/www/html
 COPY BACKEND/ /var/www/html/ROOTIFY/BACKEND/
@@ -27,8 +27,7 @@ RUN printf '<?php header("Location: /ROOTIFY/WEBSITE/index.php", true, 302); exi
     && mkdir -p /var/www/html/ROOTIFY/BACKEND/uploads/clinical_images /var/www/html/ROOTIFY/BACKEND/uploads/profiles \
     && chown -R www-data:www-data /var/www/html/ROOTIFY/BACKEND/uploads \
     && chmod -R 775 /var/www/html/ROOTIFY/BACKEND/uploads \
-    && echo "ServerName localhost" >> /etc/apache2/apache2.conf \
-    && (apache2ctl -t || (ls -la /etc/apache2/mods-enabled /etc/apache2/conf-enabled && grep -rn "mpm" /etc/apache2/ && exit 1))
+    && nginx -t
 
 EXPOSE 8080
 
