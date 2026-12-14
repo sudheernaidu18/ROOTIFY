@@ -2,7 +2,6 @@ package com.rootify.app.activities;
 
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -70,9 +69,8 @@ public class LoginActivity extends AppCompatActivity {
 
     private void updateServerStatusText() {
         String current = session.getApiBaseUrl();
-        String host = Uri.parse(current).getHost();
         String mode = BackendResolver.describeMode(current);
-        btnServerSettings.setText("Server: " + mode + (host != null ? " (" + host + ")" : "") + " • Change");
+        btnServerSettings.setText("Connected: " + mode);
     }
 
     private void autoResolveServer(boolean showFeedback) {

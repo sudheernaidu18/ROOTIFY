@@ -136,7 +136,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Server: Auto-Connecting... (Tap to Configure)"
+            android:text="Connected: ROOTIFY Cloud"
             android:textAllCaps="false"
             android:textColor="@color/rf_muted"
             android:textSize="12sp"

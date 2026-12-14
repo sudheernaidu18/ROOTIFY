@@ -91,11 +91,12 @@ public final class BackendResolver {
 
     public static String describeMode(String baseUrl) {
         if (baseUrl == null || baseUrl.isEmpty()) return "Not Configured";
-        if (baseUrl.contains("127.0.0.1")) return "USB Cable (ADB Tunnel)";
+        if (baseUrl.contains("up.railway.app")) return "ROOTIFY Cloud";
+        if (baseUrl.contains("127.0.0.1")) return "USB Local";
         if (baseUrl.contains("10.0.2.2")) return "Android Emulator";
-        if (baseUrl.startsWith("https://")) return "Wireless Internet (HTTPS)";
-        if (baseUrl.contains("192.168.137.1")) return "Laptop Mobile Hotspot";
-        return "Wi-Fi / LAN";
+        if (baseUrl.startsWith("https://")) return "Cloud HTTPS";
+        if (baseUrl.contains("192.168.137.1")) return "Laptop Hotspot";
+        return "Wi-Fi LAN";
     }
 
     public static String resolveWorkingBackendSync(Context context, boolean forceRefresh) {
@@ -214,11 +215,16 @@ public final class BackendResolver {
         Set<String> ordered = new LinkedHashSet<>();
 
         String custom = session.getCustomApiBaseUrl();
-        if (custom != null && !custom.isEmpty() && !custom.contains("REPLACE_WITH_YOUR_PC_IP")) {
+        if (custom != null && !custom.isEmpty()) {
             ordered.add(normalizeBaseUrl(custom));
         }
 
-        // Fast ~2ms ECONNREFUSED when USB is unplugged; instant success when ADB reverse is active
+        // Prefer live cloud URL first so Website & Android always share the same live MySQL database
+        if (BuildConfig.DEFAULT_LIVE_API_URL != null && !BuildConfig.DEFAULT_LIVE_API_URL.isEmpty()) {
+            ordered.add(normalizeBaseUrl(BuildConfig.DEFAULT_LIVE_API_URL));
+        }
+
+        // Fast ~2ms ECONNREFUSED when USB is unplugged; local fallback when offline
         ordered.add(USB_REVERSE_URL);
 
         boolean wifiOn = isWifiConnected(context);
@@ -231,12 +237,8 @@ public final class BackendResolver {
             ordered.add(HOTSPOT_HOST_URL);
         }
 
-        if (BuildConfig.DEFAULT_LIVE_API_URL != null && !BuildConfig.DEFAULT_LIVE_API_URL.isEmpty()) {
-            ordered.add(normalizeBaseUrl(BuildConfig.DEFAULT_LIVE_API_URL));
-        }
-
         String saved = session.getApiBaseUrl();
-        if (saved != null && !saved.isEmpty() && !saved.contains("REPLACE_WITH_YOUR_PC_IP")) {
+        if (saved != null && !saved.isEmpty() && !saved.contains("REPLACE_WITH_YOUR_PC_IP") && !saved.contains("trycloudflare.com")) {
             ordered.add(normalizeBaseUrl(saved));
         }
 

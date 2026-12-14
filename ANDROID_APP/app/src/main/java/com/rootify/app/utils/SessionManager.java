@@ -64,8 +64,15 @@ public class SessionManager {
         prefs.edit().putString(KEY_API_BASE, clean).apply();
     }
 
+    private static boolean isStaleUrl(String url) {
+        return url == null || url.trim().isEmpty()
+                || url.contains("REPLACE_WITH_YOUR_PC_IP")
+                || url.contains("trycloudflare.com");
+    }
+
     public String getCustomApiBaseUrl() {
-        return prefs.getString(KEY_CUSTOM_API_BASE, "");
+        String custom = prefs.getString(KEY_CUSTOM_API_BASE, "");
+        return isStaleUrl(custom) ? "" : custom;
     }
 
     public void setCustomApiBaseUrl(String url) {
@@ -86,15 +93,15 @@ public class SessionManager {
 
     public String getApiBaseUrl() {
         String custom = getCustomApiBaseUrl();
-        if (custom != null && !custom.isEmpty() && !custom.contains("REPLACE_WITH_YOUR_PC_IP")) {
+        if (!isStaleUrl(custom)) {
             return custom;
-        }
-        String saved = prefs.getString(KEY_API_BASE, "");
-        if (saved != null && !saved.isEmpty() && !saved.contains("REPLACE_WITH_YOUR_PC_IP")) {
-            return saved;
         }
         if (BuildConfig.DEFAULT_LIVE_API_URL != null && !BuildConfig.DEFAULT_LIVE_API_URL.isEmpty()) {
             return BackendResolver.normalizeBaseUrl(BuildConfig.DEFAULT_LIVE_API_URL);
+        }
+        String saved = prefs.getString(KEY_API_BASE, "");
+        if (!isStaleUrl(saved)) {
+            return saved;
         }
         if (BuildConfig.DEFAULT_LAN_API_URL != null && !BuildConfig.DEFAULT_LAN_API_URL.isEmpty()) {
             return BackendResolver.normalizeBaseUrl(BuildConfig.DEFAULT_LAN_API_URL);

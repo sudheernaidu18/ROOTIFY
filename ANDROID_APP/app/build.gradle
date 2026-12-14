@@ -18,7 +18,7 @@ android {
         if (localPropsFile.exists()) {
             localPropsFile.withInputStream { localProps.load(it) }
         }
-        def liveApiUrl = (project.findProperty("ROOTIFY_LIVE_API_URL")?.toString() ?: localProps.getProperty("rootify.liveApiUrl", "")).replace('"', '\\"')
+        def liveApiUrl = (project.findProperty("ROOTIFY_LIVE_API_URL")?.toString() ?: localProps.getProperty("rootify.liveApiUrl", "https://rootify-web-production.up.railway.app/ROOTIFY/BACKEND/api/")).replace('"', '\\"')
         def lanApiUrl = (project.findProperty("ROOTIFY_LAN_API_URL")?.toString() ?: localProps.getProperty("rootify.lanApiUrl", "")).replace('"', '\\"')
 
         // Emulator accesses host XAMPP via 10.0.2.2; BackendResolver auto-selects USB, Wi-Fi/Hotspot, or Live HTTPS
